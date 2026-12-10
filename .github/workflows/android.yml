@@ -1,7 +1,6 @@
 name: Build CleanYourTV Launcher
 
-on:
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 
 jobs:
   build:
@@ -21,9 +20,15 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug
 
+      - name: Locate and copy APK
+        run: |
+          find /home/runner /tmp -name "*.apk" 2>/dev/null
+          APK_FILE=$(find /home/runner /tmp -name "*.apk" 2>/dev/null | head -n 1)
+          cp "$APK_FILE" ./CleanYourTV-Launcher.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CleanYourTV-Launcher-APK
-          path: "**/*.apk"
-
+          path: CleanYourTV-Launcher.apk
+          if-no-files-found: error
